@@ -20,6 +20,15 @@ public class TransacaoService {
          this.objectMapper = new ObjectMapper();
     }
 
+    public File getFile(){
+        File file = new File("/app/data/trasacoes.json");
+        if(file.getParentFile() !=null){
+            file.getParentFile().mkdirs();
+        }
+
+        return file;
+    }
+
     public void save(Transacao transacao){
         if(transacao.getValor() < 0){
             //! CRIAR EXCEPTION PERSONALIZADAS
@@ -32,15 +41,18 @@ public class TransacaoService {
             throw new RuntimeException();
         }
 
-        File file = new File("/app/data/trasacoes.json");
-        if(file.getParentFile() !=null){
-           file.getParentFile().mkdirs();
-        }
-
+        File file = getFile();
         if(file.exists())
             transacoes = objectMapper.readValue(file, new TypeReference<>() {});
 
         transacoes.add(transacao);
         objectMapper.writeValue(file, transacoes);
     }
-}
+
+    public void delete() {
+        File file = getFile();
+        transacoes.clear();
+        objectMapper.writeValue(file, transacoes);
+    }
+
+    }
